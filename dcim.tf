@@ -7,6 +7,41 @@ resource "netbox_site" "hq" {
   longitude        = "-73.994690"
 }
 
+# hq's office network is the import demo: the devices and cables come from a spreadsheet, so only the
+# rack and roles they land in live here
+data "netbox_rack_type" "hq" {
+  slug       = "apc-ar3355b2"
+  depends_on = [terraform_data.ndx_import]
+}
+
+resource "netbox_rack" "hq" {
+  name         = "hq-rack1"
+  status       = "active"
+  site_id      = netbox_site.hq.id
+  tenant_id    = netbox_tenant.vaulter.id
+  rack_type_id = data.netbox_rack_type.hq.id
+}
+
+resource "netbox_device_role" "distribution" {
+  name      = "distribution"
+  color_hex = "2196f3"
+}
+
+resource "netbox_device_role" "access" {
+  name      = "access"
+  color_hex = "4caf50"
+}
+
+resource "netbox_device_role" "patch_panel" {
+  name      = "patch panel"
+  color_hex = "9e9e9e"
+}
+
+resource "netbox_device_role" "camera" {
+  name      = "camera"
+  color_hex = "ffc107"
+}
+
 resource "netbox_site_group" "datacenter" {
   name = "Data Centers"
 }

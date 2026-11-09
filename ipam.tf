@@ -66,6 +66,32 @@ resource "netbox_ip_address" "hq_cpe_outside" {
   description = "HQ CPE outside interface"
 }
 
+# ewr and jfk hold 10.1/16 and 10.2/16
+resource "netbox_prefix" "hq" {
+  prefix      = "10.3.0.0/16"
+  status      = "container"
+  site_id     = netbox_site.hq.id
+  tenant_id   = netbox_tenant.vaulter.id
+  description = "HQ"
+}
+
+resource "netbox_prefix" "hq_mgmt" {
+  prefix      = "10.3.2.0/24"
+  status      = "active"
+  site_id     = netbox_site.hq.id
+  tenant_id   = netbox_tenant.vaulter.id
+  role_id     = netbox_ipam_role.mgmt.id
+  description = "hq switch management"
+}
+
+resource "netbox_prefix" "hq_cameras" {
+  prefix      = "10.3.20.0/24"
+  status      = "active"
+  site_id     = netbox_site.hq.id
+  tenant_id   = netbox_tenant.vaulter.id
+  description = "hq cameras"
+}
+
 # the outside address is the only one a border router has, so it is the primary
 resource "netbox_device_primary_ip" "ewr_rtr1" {
   device_id     = module.ewr.router_ids["rtr1"]
