@@ -16,7 +16,6 @@ locals {
   ]
 }
 
-# no ndx in the tf provider, but there is a rest api
 resource "terraform_data" "ndx_import" {
   input            = local.ndx_ids
   triggers_replace = local.ndx_ids
@@ -33,7 +32,6 @@ resource "terraform_data" "ndx_import" {
         -H "$auth" -H "Content-Type: application/json" \
         -d '${jsonencode({ ndx_ids = self.input })}' >/dev/null
 
-      # small batches import inline, bigger ones queue - either way wait for the records
       for _ in $(seq 60); do
         have=$(curl -sS --fail-with-body -H "$auth" "$base/import-records/?limit=0" \
           | jq -c '[.results[].ndx_id]')

@@ -8,13 +8,16 @@
 # floorplan of the same name at the same location first and starts clean. That makes
 # it re-runnable and makes edits land, rather than stacking duplicates.
 #
-#   LOCATION   name of the dcim.location the floorplan belongs to
-#   NAME       floorplan name
-#   IMAGE      path to the background png - the image field is a django ImageField,
-#              so pillow has to decode it and an svg is rejected
-#   SPEC       json: {width, depth, grid, scale, racks:{<rack name>:{x,y,orientation}},
-#              zones:[{type,label,x:[x1,x2],y:[y1,y2]}]}
+#   usage: apply-floorplan.sh floorplans/<location>.json
+#   the json is {width, depth, grid, scale, racks:{<rack name>:{x,y,orientation}},
+#   zones:[{type,label,x:[x1,x2],y:[y1,y2]}]}; the png beside it is the background,
+#   as the image field is a django ImageField and rejects svg
 set -euo pipefail
+
+SPEC=$(cat "$1")
+IMAGE="${1%.json}.png"
+NAME=$(basename "$1" .json)
+LOCATION=$NAME
 
 api="$NETBOX_URL/api"
 g="$api/plugins/physical-geometry"
