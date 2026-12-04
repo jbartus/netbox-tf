@@ -1,7 +1,7 @@
 # what is this
 a learning exercise in using terraform with netbox
 
-designed to be modular.  the site module deploys an instance of the edge-rack module and one or more instances of the pod module.  the pod module deploys one or more instances of the compute rack module.
+designed to be modular.  the colo module deploys an instance of the edge-rack module and one or more instances of the pod module.  the pod module deploys one or more instances of the compute rack module.
 
 the main thing to keep in mind here is the combination of netbox's richly interdependant data model and the use of local-exec/bash-scripts means that `apply` runs that try to move or change things after they're first created will often break.  `destroy` is a mixed bag too.  in effect, this isn't a proper terraform project so much as using the terraform dsl to automate a one time netbox instance data population run.  use `./scripts/nbc-restore-db.sh` to "destroy".
 

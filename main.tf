@@ -22,7 +22,7 @@ locals {
 }
 
 module "ewr" {
-  source     = "./modules/site"
+  source     = "./modules/colo"
   depends_on = [terraform_data.ndx_import]
 
   name             = "ewr"
@@ -56,7 +56,7 @@ module "ewr" {
 }
 
 module "jfk" {
-  source     = "./modules/site"
+  source     = "./modules/colo"
   depends_on = [terraform_data.ndx_import]
 
   name             = "jfk"

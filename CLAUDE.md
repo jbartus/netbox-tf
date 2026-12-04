@@ -28,8 +28,8 @@ parallelism.
 
 ## Structure
 
-    main.tf                  shared role ids, two site modules, floorplans
-    modules/site             site, VLAN group, site-wide vlans/prefixes
+    main.tf                  shared role ids, two colo modules, floorplans
+    modules/colo             site, VLAN group, site-wide vlans/prefixes
       modules/edge-rack      MMR location, panels, rack, 2x MX204, OOB switch
       modules/pod            pod location, panels, spine rack
         modules/compute-rack rack, 2 PDUs, leaf, servers, IPAM, cabling, leaf uplinks
