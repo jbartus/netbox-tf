@@ -1,0 +1,54 @@
+{
+  "width": 600,
+  "depth": 400,
+  "grid": 60,
+  "scale": 2,
+  "racks": {
+    "ewr-edge": {
+      "x": 135,
+      "y": 140,
+      "orientation": "180"
+    },
+    "ewr-pod1-net": {
+      "x": 220,
+      "y": 140,
+      "orientation": "180"
+    },
+    "ewr-pod1-r1": {
+      "x": 305,
+      "y": 140,
+      "orientation": "180"
+    },
+    "ewr-pod1-r2": {
+      "x": 390,
+      "y": 140,
+      "orientation": "180"
+    }
+  },
+  "zones": [
+    {
+      "type": "cold-aisle",
+      "label": "cold aisle",
+      "x": [
+        135,
+        465
+      ],
+      "y": [
+        20,
+        140
+      ]
+    },
+    {
+      "type": "hot-aisle",
+      "label": "hot aisle",
+      "x": [
+        135,
+        465
+      ],
+      "y": [
+        260,
+        380
+      ]
+    }
+  ]
+}

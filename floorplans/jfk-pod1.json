@@ -1,0 +1,54 @@
+{
+  "width": 1020,
+  "depth": 420,
+  "grid": 60,
+  "scale": 2,
+  "racks": {
+    "jfk-edge": {
+      "x": 340,
+      "y": 150,
+      "orientation": "180"
+    },
+    "jfk-pod1-net": {
+      "x": 425,
+      "y": 150,
+      "orientation": "180"
+    },
+    "jfk-pod1-r1": {
+      "x": 510,
+      "y": 150,
+      "orientation": "180"
+    },
+    "jfk-pod1-r2": {
+      "x": 595,
+      "y": 150,
+      "orientation": "180"
+    }
+  },
+  "zones": [
+    {
+      "type": "cold-aisle",
+      "label": "cold aisle",
+      "x": [
+        0,
+        1020
+      ],
+      "y": [
+        0,
+        150
+      ]
+    },
+    {
+      "type": "hot-aisle",
+      "label": "hot aisle",
+      "x": [
+        0,
+        1020
+      ],
+      "y": [
+        270,
+        420
+      ]
+    }
+  ]
+}

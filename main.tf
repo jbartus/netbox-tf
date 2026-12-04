@@ -1,34 +1,29 @@
-# the modules look these up by name, so they must exist first
-resource "terraform_data" "globals" {
-  input = [
-    terraform_data.ndx_import.id,
-    netbox_tenant.vaulter.id,
-    netbox_site_group.datacenter.id,
-    netbox_device_role.server.id,
-    netbox_device_role.pdu.id,
-    netbox_device_role.leaf.id,
-    netbox_device_role.router.id,
-    netbox_device_role.spine.id,
-    netbox_device_role.oob.id,
-    netbox_rack_role.fabric.id,
-    netbox_rack_role.edge.id,
-    netbox_rack_role.compute.id,
-    netbox_ipam_role.networking.id,
-    netbox_ipam_role.mgmt.id,
-    netbox_ipam_role.compute.id,
-  ]
-}
-
 locals {
-  netbox = {
-    url   = var.netbox_server_url
-    token = var.netbox_api_token
+  roles = {
+    device = {
+      server = netbox_device_role.server.id
+      pdu    = netbox_device_role.pdu.id
+      leaf   = netbox_device_role.leaf.id
+      router = netbox_device_role.router.id
+      spine  = netbox_device_role.spine.id
+      oob    = netbox_device_role.oob.id
+    }
+    rack = {
+      fabric  = netbox_rack_role.fabric.id
+      edge    = netbox_rack_role.edge.id
+      compute = netbox_rack_role.compute.id
+    }
+    ipam = {
+      networking = netbox_role.networking.id
+      mgmt       = netbox_role.mgmt.id
+      compute    = netbox_role.compute.id
+    }
   }
 }
 
 module "ewr" {
   source     = "./modules/site"
-  depends_on = [terraform_data.globals]
+  depends_on = [terraform_data.ndx_import]
 
   name             = "ewr"
   facility         = "165 Halsey"
@@ -52,36 +47,17 @@ module "ewr" {
         r1 = { prefix = "10.1.16.0/24", vid = 316, spine_ports = [1, 2] }
         r2 = { prefix = "10.1.17.0/24", vid = 317, spine_ports = [3, 4] }
       }
-
-      # one row centred in a 6x4m cage. rack pitch is 85 = 75 wide plus a 10 gap.
-      # orientation is a compass bearing, so 180 faces the cold aisle to the south.
-      floorplan = {
-        image = "images/ewr-pod1-floorplan.png"
-        width = 600
-        depth = 400
-        grid  = 60
-        scale = 2
-        racks = {
-          "ewr-edge"     = { x = 135, y = 140, orientation = "180" }
-          "ewr-pod1-net" = { x = 220, y = 140, orientation = "180" }
-          "ewr-pod1-r1"  = { x = 305, y = 140, orientation = "180" }
-          "ewr-pod1-r2"  = { x = 390, y = 140, orientation = "180" }
-        }
-        # aisles are air, so they run out to the mesh
-        zones = [
-          { type = "cold-aisle", label = "cold aisle", x = [135, 465], y = [20, 140] },
-          { type = "hot-aisle", label = "hot aisle", x = [135, 465], y = [260, 380] },
-        ]
-      }
     }
   }
 
-  netbox = local.netbox
+  tenant_id     = netbox_tenant.vaulter.id
+  site_group_id = netbox_site_group.datacenter.id
+  roles         = local.roles
 }
 
 module "jfk" {
   source     = "./modules/site"
-  depends_on = [terraform_data.globals]
+  depends_on = [terraform_data.ndx_import]
 
   name             = "jfk"
   facility         = "375 Pearl"
@@ -105,29 +81,20 @@ module "jfk" {
         r1 = { prefix = "10.2.16.0/24", vid = 316, spine_ports = [1, 2] }
         r2 = { prefix = "10.2.17.0/24", vid = 317, spine_ports = [3, 4] }
       }
-
-      # no cage here, just four racks mid-row in a shared hall. the neighbouring racks
-      # are drawn into the image rather than modelled - they are not ours. same 85 pitch
-      # and southward facing as ewr, but the aisles run the full width and off both ends.
-      floorplan = {
-        image = "images/jfk-pod1-floorplan.png"
-        width = 1020
-        depth = 420
-        grid  = 60
-        scale = 2
-        racks = {
-          "jfk-edge"     = { x = 340, y = 150, orientation = "180" }
-          "jfk-pod1-net" = { x = 425, y = 150, orientation = "180" }
-          "jfk-pod1-r1"  = { x = 510, y = 150, orientation = "180" }
-          "jfk-pod1-r2"  = { x = 595, y = 150, orientation = "180" }
-        }
-        zones = [
-          { type = "cold-aisle", label = "cold aisle", x = [0, 1020], y = [0, 150] },
-          { type = "hot-aisle", label = "hot aisle", x = [0, 1020], y = [270, 420] },
-        ]
-      }
     }
   }
 
-  netbox = local.netbox
+  tenant_id     = netbox_tenant.vaulter.id
+  site_group_id = netbox_site_group.datacenter.id
+  roles         = local.roles
+}
+
+resource "terraform_data" "floorplans" {
+  depends_on       = [module.ewr, module.jfk]
+  triggers_replace = [for f in fileset(path.root, "floorplans/*.{json,png}") : filemd5(f)]
+
+  provisioner "local-exec" {
+    command     = "for f in ${path.root}/floorplans/*.json; do ${path.root}/scripts/apply-floorplan.sh \"$f\"; done"
+    environment = { NETBOX_URL = var.netbox_server_url, NETBOX_TOKEN = var.netbox_api_token }
+  }
 }

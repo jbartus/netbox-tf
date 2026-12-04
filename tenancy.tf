@@ -1,14 +1,17 @@
 resource "netbox_tenant" "vaulter" {
   name        = "Vaulter"
   description = "Vaulter.com - all the bait thats fit to click"
+  slug        = "vaulter"
 }
 
 resource "netbox_contact_role" "colomgr" {
   name = "Colocation Manager"
+  slug = "colocation-manager"
 }
 
 resource "netbox_contact_role" "officemgr" {
   name = "Office Manager"
+  slug = "office-manager"
 }
 
 resource "netbox_contact" "juliaa" {
@@ -17,10 +20,10 @@ resource "netbox_contact" "juliaa" {
 }
 
 resource "netbox_contact_assignment" "juliaa_hq" {
-  content_type = "dcim.site"
-  object_id    = netbox_site.hq.id
-  contact_id   = netbox_contact.juliaa.id
-  role_id      = netbox_contact_role.officemgr.id
+  object_type = "dcim.site"
+  object_id   = netbox_site.hq.id
+  contact_id  = netbox_contact.juliaa.id
+  role_id     = netbox_contact_role.officemgr.id
 }
 
 resource "netbox_contact" "joep" {
@@ -30,10 +33,10 @@ resource "netbox_contact" "joep" {
 }
 
 resource "netbox_contact_assignment" "joep_colomgr" {
-  content_type = "dcim.site"
-  object_id    = module.ewr.site_id
-  contact_id   = netbox_contact.joep.id
-  role_id      = netbox_contact_role.colomgr.id
+  object_type = "dcim.site"
+  object_id   = module.ewr.site_id
+  contact_id  = netbox_contact.joep.id
+  role_id     = netbox_contact_role.colomgr.id
 }
 
 resource "netbox_contact" "mos" {
@@ -43,14 +46,15 @@ resource "netbox_contact" "mos" {
 }
 
 resource "netbox_contact_assignment" "mos_jfk" {
-  content_type = "dcim.site"
-  object_id    = module.jfk.site_id
-  contact_id   = netbox_contact.mos.id
-  role_id      = netbox_contact_role.colomgr.id
+  object_type = "dcim.site"
+  object_id   = module.jfk.site_id
+  contact_id  = netbox_contact.mos.id
+  role_id     = netbox_contact_role.colomgr.id
 }
 
 resource "netbox_contact_role" "support" {
   name = "Support"
+  slug = "support"
 }
 
 resource "netbox_contact" "cogent_support" {
@@ -60,10 +64,10 @@ resource "netbox_contact" "cogent_support" {
 }
 
 resource "netbox_contact_assignment" "cogent_support" {
-  content_type = "circuits.provider"
-  object_id    = netbox_circuit_provider.cogent.id
-  contact_id   = netbox_contact.cogent_support.id
-  role_id      = netbox_contact_role.support.id
+  object_type = "circuits.provider"
+  object_id   = netbox_provider.cogent.id
+  contact_id  = netbox_contact.cogent_support.id
+  role_id     = netbox_contact_role.support.id
 }
 
 resource "netbox_contact" "zayo_support" {
@@ -73,10 +77,10 @@ resource "netbox_contact" "zayo_support" {
 }
 
 resource "netbox_contact_assignment" "zayo_support" {
-  content_type = "circuits.provider"
-  object_id    = netbox_circuit_provider.zayo.id
-  contact_id   = netbox_contact.zayo_support.id
-  role_id      = netbox_contact_role.support.id
+  object_type = "circuits.provider"
+  object_id   = netbox_provider.zayo.id
+  contact_id  = netbox_contact.zayo_support.id
+  role_id     = netbox_contact_role.support.id
 }
 
 resource "netbox_contact" "att_support" {
@@ -86,10 +90,10 @@ resource "netbox_contact" "att_support" {
 }
 
 resource "netbox_contact_assignment" "att_support" {
-  content_type = "circuits.provider"
-  object_id    = netbox_circuit_provider.att.id
-  contact_id   = netbox_contact.att_support.id
-  role_id      = netbox_contact_role.support.id
+  object_type = "circuits.provider"
+  object_id   = netbox_provider.att.id
+  contact_id  = netbox_contact.att_support.id
+  role_id     = netbox_contact_role.support.id
 }
 
 resource "netbox_contact" "comcast_support" {
@@ -99,8 +103,8 @@ resource "netbox_contact" "comcast_support" {
 }
 
 resource "netbox_contact_assignment" "comcast_support" {
-  content_type = "circuits.provider"
-  object_id    = netbox_circuit_provider.comcast.id
-  contact_id   = netbox_contact.comcast_support.id
-  role_id      = netbox_contact_role.support.id
+  object_type = "circuits.provider"
+  object_id   = netbox_provider.comcast.id
+  contact_id  = netbox_contact.comcast_support.id
+  role_id     = netbox_contact_role.support.id
 }
